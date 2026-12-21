@@ -11,6 +11,7 @@ import {
   terrainHeight, nextTarget, warnings, starsFor, KT, angleDiff, headingTo,
 } from './world.js';
 import { drawSkyLog } from './skylog.js';
+import { drawRecorder } from './recorder.js';
 
 export const W = 1280, H = 720;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1633,4 +1634,5 @@ export function drawScene(ctx, app) {
     ctx.fillRect(0, 0, W, H);
   }
   drawSkyLog(ctx, app.skylog, W, H, app.screen);
+  drawRecorder(ctx, app.recorder, W, H, app.screen);
 }

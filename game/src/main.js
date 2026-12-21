@@ -42,6 +42,7 @@ import { applyShot } from './shots.js';
 import {
   createSkyLog, updateSkyLog, noteCargoDrop, toggleLogbook, primeSkyLog,
 } from './skylog.js';
+import { createRecorder, updateRecorder } from './recorder.js';
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -52,6 +53,7 @@ const seed = Number(params.get('seed')) || (Math.floor(Math.random() * 1e9) + 1)
 const app = {
   state: createFlight(0, seed),
   skylog: createSkyLog(seed),
+  recorder: createRecorder(seed),
   screen: 'title',
   ui: {
     time: 0, routeIdx: 0, camera: 'chase', buttons: [],
@@ -409,6 +411,7 @@ function frame(now) {
     }
     handleEvents(events);
     updateSkyLog(app.skylog, s, dt, events);
+    updateRecorder(app.recorder, s, dt, events);
     spawnContrail(dt);
     // camera smoothing (heading wraps)
     let dh = (s.hdg - ui.camHdg) % (Math.PI * 2);

@@ -9,7 +9,8 @@ Entry for the make.fun bounty **"Make the best flight game"**:
 
 **Aurelia Skyway v3 — 4 routes, 32 rings, 12 thermals, 8 cargo drops,
 12 contracts, 4 seasons, 6 traffic aircraft, 18 achievements, ATC radio,
-logbook and S/A/B/C/D grades, crosswind RWY 09 landings.** You fly **SKY-09**, a single-prop
+logbook, flight data recorder with 9 exceedance monitors and 10 checklist
+items, S/A/B/C/D grades, crosswind RWY 09 landings.** You fly **SKY-09**, a single-prop
 tourer, around a 7 km archipelago rendered as a real heightfield mesh:
 Aurelia Island with the lit **RWY 09**, the 640 m **Mount Cinder** volcano
 with a glowing crater and basalt gullies, a harbour city of 100+ buildings
