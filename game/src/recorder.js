@@ -369,3 +369,107 @@ export function drawRecorder(ctx, rec, W, H, screen) {
   }
   return sc;
 }
+
+const EVENT_ADVICE = {
+  overspeed: 'Ease the throttle back before the dive steepens.',
+  lowfast: 'Climb away from the rooftops or slow to circuit speed.',
+  bank: 'Roll out earlier; the archipelago rewards smooth turns.',
+  pitch: 'Trade pitch for speed in smaller bites.',
+  sink: 'Add power and shallow the descent well above the water.',
+  stall: 'Lower the nose and let the wing fly again.',
+  gear: 'Gear down on downwind, every single time.',
+  hull: 'Nurse the airframe home and land gently.',
+  fuel: 'Shorten the route and keep a reserve for the go-around.',
+  impact: 'Inspect the gear legs before the next departure.',
+};
+
+export function recorderDebrief(rec) {
+  const sc = recorderScore(rec);
+  const rows = [];
+  rows.push({ label: 'Flight time', value: fmtClock(rec.t) });
+  rows.push({ label: 'Distance flown', value: `${(rec.distanceM / 1000).toFixed(1)} km` });
+  rows.push({ label: 'Highest altitude', value: `${Math.round(rec.maxAltM)} m` });
+  rows.push({ label: 'Fastest speed', value: `${Math.round(rec.maxSpeedKt)} kt` });
+  rows.push({ label: 'Steepest bank', value: `${Math.round(rec.maxBankDeg)} deg` });
+  rows.push({ label: 'Worst sink rate', value: `${Math.round(rec.minSinkFpm)} fpm` });
+  rows.push({ label: 'Recorder samples', value: String(rec.samples.length) });
+  rows.push({
+    label: 'Checklists complete',
+    value: `${sc.tkDone + sc.ldDone} of ${CHECKLIST_TAKEOFF.length + CHECKLIST_LANDING.length}`,
+  });
+  rows.push({ label: 'Exceedances', value: String(rec.events.length) });
+  rows.push({ label: 'Clean flying score', value: `${sc.clean}/100` });
+  rows.push({ label: 'Recorder grade', value: `${sc.grade} (${sc.total}/100)` });
+  const advice = [];
+  const seen = new Set();
+  for (const ev of rec.events) {
+    if (seen.has(ev.key)) continue;
+    seen.add(ev.key);
+    if (EVENT_ADVICE[ev.key]) advice.push(EVENT_ADVICE[ev.key]);
+    if (advice.length >= 3) break;
+  }
+  if (advice.length === 0) {
+    advice.push('A clean sheet: the recorder has nothing to complain about.');
+    advice.push('Try a tighter circuit or a heavier crosswind next route.');
+  }
+  return { rows, advice, score: sc };
+}
+
+export function drawDebriefCard(ctx, rec, W, H) {
+  const { rows, advice, score } = recorderDebrief(rec);
+  const w = 360;
+  const h = 64 + rows.length * 17 + advice.length * 15 + 26;
+  const x = W - w - 18;
+  const y = Math.max(18, (H - h) / 2);
+  panel(ctx, x, y, w, h, 0.82);
+  ctx.save();
+  ctx.font = '800 15px system-ui, sans-serif';
+  ctx.fillStyle = '#eaf6fc';
+  ctx.fillText('FLIGHT DEBRIEF', x + 16, y + 26);
+  ctx.font = '800 26px system-ui, sans-serif';
+  ctx.fillStyle = score.total >= 82 ? '#7fe3a8' : score.total >= 62 ? '#ffd166' : '#ffb3a7';
+  ctx.textAlign = 'right';
+  ctx.fillText(score.grade, x + w - 16, y + 32);
+  ctx.textAlign = 'left';
+  ctx.font = '12px system-ui, sans-serif';
+  rows.forEach((row, i) => {
+    const yy = y + 52 + i * 17;
+    ctx.fillStyle = 'rgba(205,228,240,0.78)';
+    ctx.fillText(row.label, x + 16, yy);
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'right';
+    ctx.fillText(row.value, x + w - 16, yy);
+    ctx.textAlign = 'left';
+  });
+  let yy = y + 58 + rows.length * 17;
+  ctx.font = '700 11px system-ui, sans-serif';
+  ctx.fillStyle = '#9fd8ef';
+  ctx.fillText('RECORDER NOTES', x + 16, yy);
+  yy += 16;
+  ctx.font = 'italic 11.5px system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(234,246,252,0.9)';
+  for (const line of advice) {
+    ctx.fillText(line, x + 16, yy);
+    yy += 15;
+  }
+  ctx.restore();
+  return score;
+}
+
+export function recorderEventLog(rec, limit = 6) {
+  return rec.events.slice(-limit).map((ev) => ({
+    at: fmtClock(ev.t),
+    label: ev.label,
+    detail: ev.detail,
+    severity: ev.severity,
+    advice: EVENT_ADVICE[ev.key] || '',
+  }));
+}
+
+export function recorderHealth(rec) {
+  const sc = recorderScore(rec);
+  if (rec.events.some((ev) => ev.severity >= 3)) return 'review';
+  if (sc.total >= 82) return 'excellent';
+  if (sc.total >= 62) return 'sound';
+  return 'rough';
+}

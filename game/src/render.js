@@ -11,7 +11,7 @@ import {
   terrainHeight, nextTarget, warnings, starsFor, KT, angleDiff, headingTo,
 } from './world.js';
 import { drawSkyLog } from './skylog.js';
-import { drawRecorder } from './recorder.js';
+import { drawRecorder, drawDebriefCard } from './recorder.js';
 
 export const W = 1280, H = 720;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -1635,4 +1635,7 @@ export function drawScene(ctx, app) {
   }
   drawSkyLog(ctx, app.skylog, W, H, app.screen);
   drawRecorder(ctx, app.recorder, W, H, app.screen);
+  if ((app.screen === 'won' || app.screen === 'lost') && app.recorder) {
+    drawDebriefCard(ctx, app.recorder, W, H);
+  }
 }
